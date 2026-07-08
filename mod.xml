@@ -1,4 +1,5 @@
 <Mod
-	name=""
-	description=""
+	name="Fix Noita (Unsafely)"
+	description="Unsafe bug fixes for Noita"
+	request_no_api_restrictions="1"
 /> 
