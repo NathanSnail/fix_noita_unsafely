@@ -13,6 +13,7 @@ bool isWindowFocused();
 dll.load()
 
 M.pause_bits = {
+	NONE = 0x0,
 	UNUSED = 0x1,
 	ITEM_PICKED = 0x2,
 	PAUSED = 0x4,
