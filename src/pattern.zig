@@ -256,10 +256,10 @@ pub fn assemblyPattern(comptime assembly: []const u8) assemblyPatternResultType(
 
     comptime var line_start: usize = 0;
     inline while (line_start <= assembly.len) {
-        const line_end = comptime std.mem.indexOfScalarPos(u8, assembly, line_start, '\n') orelse assembly.len;
+        const line_end = std.mem.indexOfScalarPos(u8, assembly, line_start, '\n') orelse assembly.len;
         const line = assembly[line_start..line_end];
-        const line_has_address = comptime hasAddress(line);
-        const line_has_bytes = comptime hasBytes(line);
+        const line_has_address = hasAddress(line);
+        const line_has_bytes = hasBytes(line);
 
         if (!line_has_address and !line_has_bytes) {
             if (line_end == assembly.len) break;
@@ -282,14 +282,14 @@ pub fn assemblyPattern(comptime assembly: []const u8) assemblyPatternResultType(
             }
 
             instruction_start = pattern_offset;
-            instruction_has_reference = comptime hasSpecialMarker(line);
-            instruction_offset_marker = comptime offsetMarkerName(line);
+            instruction_has_reference = hasSpecialMarker(line);
+            instruction_offset_marker = offsetMarkerName(line);
         }
 
         comptime var byte_offset: usize = assembly_bytes_start;
-        const byte_end = comptime @min(line.len, assembly_bytes_end);
+        const byte_end = @min(line.len, assembly_bytes_end);
         inline while (byte_offset + 1 < byte_end) : (byte_offset += 3) {
-            const byte = comptime parseHexByte(line, byte_offset) orelse break;
+            const byte = parseHexByte(line, byte_offset) orelse break;
             pattern[pattern_offset] = byte;
             pattern_offset += 1;
         }
