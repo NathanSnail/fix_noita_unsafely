@@ -1,4 +1,5 @@
 const std = @import("std");
+const pattern_parser = @import("pattern.zig");
 const windows = std.os.windows;
 extern "kernel32" fn GetModuleHandleW(lpModuleName: ?[*:0]const u16) callconv(.winapi) ?windows.HMODULE;
 extern "kernel32" fn VirtualProtect(
@@ -19,13 +20,13 @@ pub const Range = struct {
         return self.end - self.start;
     }
 };
-pub const Pattern = []const ?u8;
+pub const Pattern = pattern_parser.Pattern;
 
 pub const assumed_start = 0x00400000;
 pub const fn_range = Range{ .start = 0x00401000, .end = 0x00f05000 }; // these are just approx correct, we don't need better
 pub const data_range = Range{ .start = 0x00f05000, .end = 0x0122e000 };
 
-fn asPointer(address: u32) [*]u8 {
+pub fn asPointer(address: u32) [*]u8 {
     return getBaseAddr() + address - assumed_start;
 }
 
@@ -70,27 +71,6 @@ fn makeRegionUnprotected(range: Range) !void {
 pub fn unprotectMemory() !void {
     try makeRegionUnprotected(fn_range);
     try makeRegionUnprotected(data_range);
-}
-
-fn patternMatches(addr: [*]u8, pattern: Pattern) bool {
-    for (pattern, 0..) |byte, i| {
-        if (byte) |goal| {
-            if (goal != addr[i]) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-pub fn findPattern(range: Range, pattern: Pattern) ?[*]u8 {
-    for (range.start..range.end - pattern.len) |base| {
-        const addr = asPointer(base);
-        if (patternMatches(addr, pattern)) {
-            return addr;
-        }
-    }
-    return null;
 }
 
 pub const SDL = @cImport({
