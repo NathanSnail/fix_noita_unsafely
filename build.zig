@@ -17,8 +17,12 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/dll.zig"),
             .target = target,
             .optimize = optimize,
+            .link_libc = true,
         }),
     });
+
+    dll.root_module.addCMacro("_ALLOCA_S_MARKER_SIZE", "0"); // hax to fix compiler bug
+    dll.root_module.addIncludePath(b.path("src/vendor/SDL2"));
 
     b.installArtifact(dll);
 }
