@@ -232,7 +232,7 @@ fn assemblyPatternResultType(comptime assembly: []const u8) type {
                     return error.InvalidOffset;
                 }
 
-                const bytes = addr[offset..][0..4];
+                const bytes = addr[offset..][0..4]; // TODO: it'd be good if this worked better with other address sizes i think
                 const pointer: *entry.@"1" = @ptrFromInt(std.mem.readInt(u32, bytes, .little));
                 @field(result, name) = pointer;
             }

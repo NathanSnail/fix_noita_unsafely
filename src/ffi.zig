@@ -14,9 +14,9 @@ extern "kernel32" fn GetProcAddress(
 ) callconv(.winapi) ?*anyopaque;
 
 pub const Range = struct {
-    start: u32,
-    end: u32,
-    pub fn size(self: Range) u32 {
+    start: usize,
+    end: usize,
+    pub fn size(self: Range) usize {
         return self.end - self.start;
     }
 };
@@ -26,7 +26,7 @@ pub const assumed_start = 0x00400000;
 pub const fn_range = Range{ .start = 0x00401000, .end = 0x00f05000 }; // these are just approx correct, we don't need better
 pub const data_range = Range{ .start = 0x00f05000, .end = 0x0122e000 };
 
-pub fn asPointer(address: u32) [*]u8 {
+pub fn asPointer(address: usize) [*]u8 {
     return getBaseAddr() + address - assumed_start;
 }
 
